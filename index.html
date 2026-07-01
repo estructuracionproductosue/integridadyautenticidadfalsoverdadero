@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LAB Premium 2</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+*{margin:0;padding:0;box-sizing:border-box;}
+
+html,body{
+height:auto !important;
+overflow-x:hidden;
+}
+
+body{
+font-family:'Poppins',sans-serif;
+background:linear-gradient(135deg,#fff5f7,#f8f1ec);
+color:#4b3b40;
+}
+
+.wrapper{
+max-width:1200px;
+margin:0 auto;
+padding:16px 20px 6px 20px;
+}
+
+.hero{
+background:linear-gradient(135deg,#fff,#fff7fb);
+padding:26px;
+border-radius:26px;
+box-shadow:0 18px 45px rgba(0,0,0,.08);
+margin-bottom:10px;
+position:relative;
+overflow:hidden;
+}
+
+.hero h1{
+font-size:40px;
+background:linear-gradient(90deg,#d58ab1,#ef8f6d,#f0b55c);
+-webkit-background-clip:text;
+-webkit-text-fill-color:transparent;
+}
+
+.hero p{
+margin-top:8px;
+line-height:1.6;
+}
+
+.start{
+background:white;
+padding:24px;
+border-radius:20px;
+text-align:center;
+box-shadow:0 10px 25px rgba(0,0,0,.08);
+margin-bottom:10px;
+}
+
+.btn{
+padding:14px 26px;
+border:none;
+border-radius:999px;
+background:linear-gradient(135deg,#d58ab1,#ef8f6d);
+color:white;
+font-weight:600;
+cursor:pointer;
+transition:.2s ease;
+}
+
+.btn:hover{transform:scale(1.05);}
+
+.game{display:none;}
+
+.progress{
+height:10px;
+background:#f3e4e0;
+border-radius:999px;
+overflow:hidden;
+margin:10px 0 14px;
+}
+
+.fill{
+height:100%;
+width:0%;
+background:linear-gradient(90deg,#d58ab1,#ef8f6d,#f0b55c);
+transition:.4s ease;
+}
+
+.title{
+font-size:24px;
+font-weight:700;
+margin-bottom:12px;
+}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+gap:14px;
+}
+
+.card{
+background:white;
+border-radius:18px;
+padding:18px;
+cursor:pointer;
+transition:.25s ease;
+box-shadow:0 10px 25px rgba(0,0,0,.08);
+}
+
+.card:hover{
+transform:translateY(-8px);
+box-shadow:0 18px 40px rgba(0,0,0,.15);
+}
+
+.card h3{
+font-size:15px;
+color:#d58ab1;
+margin-bottom:6px;
+}
+
+.card p{
+font-size:14px;
+line-height:1.5;
+}
+
+.result{
+margin-top:12px;
+padding:18px;
+border-radius:18px;
+background:linear-gradient(135deg,#fff,#fff8fb);
+box-shadow:0 10px 25px rgba(0,0,0,.06);
+display:none;
+}
+
+.result.active{
+display:block;
+}
+
+.result h2{
+font-size:20px;
+margin-bottom:6px;
+background:linear-gradient(90deg,#d58ab1,#ef8f6d);
+-webkit-background-clip:text;
+-webkit-text-fill-color:transparent;
+}
+
+.actions{
+margin-top:12px;
+display:flex;
+gap:10px;
+flex-wrap:wrap;
+}
+
+.secondary{
+background:#f3e4e0;
+color:#5d4450;
+}
+
+/* FIX MOODLE */
+.wrapper::after,
+.game::after,
+body::after{
+display:none !important;
+height:0 !important;
+}
+</style>
+</head>
+
+<body>
+
+<div class="wrapper">
+
+<div class="hero">
+<h1>LAB: Integridad y Autenticidad</h1>
+<p>Explora mitos y construye comprensión a través de decisiones reflexivas.</p>
+</div>
+
+<div class="start" id="start">
+<button class="btn" onclick="start()">Iniciar experiencia</button>
+</div>
+
+<div class="game" id="game">
+
+<div class="progress"><div class="fill" id="fill"></div></div>
+
+<div class="title" id="title"></div>
+
+<div class="grid" id="grid"></div>
+
+<div class="result" id="result">
+<h2 id="rTitle"></h2>
+<p id="rText"></p>
+
+<div class="actions" id="actions">
+<button class="btn" onclick="next()">Continuar</button>
+
+<!-- 🔥 ESTE BOTÓN YA NO APARECE AQUÍ -->
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+const data = [
+{
+q:"Mito 1",
+text:"La integridad consiste en no equivocarse.",
+answer:"FALSO",
+explain:"La integridad no elimina el error, lo transforma en aprendizaje consciente."
+},
+{
+q:"Mito 2",
+text:"La autenticidad consiste en decir todo lo que pienso.",
+answer:"FALSO",
+explain:"Ser auténtico implica responsabilidad emocional, no impulsividad."
+},
+{
+q:"Mito 3",
+text:"Las personas auténticas nunca sienten miedo.",
+answer:"FALSO",
+explain:"La autenticidad existe porque el miedo también está presente."
+},
+{
+q:"Mito 4",
+text:"La coherencia se construye todos los días.",
+answer:"VERDADERO",
+explain:"La coherencia es un proceso diario de decisiones pequeñas."
+}
+];
+
+let i=0;
+
+function start(){
+document.getElementById("start").style.display="none";
+document.getElementById("game").style.display="block";
+load();
+}
+
+function load(){
+
+const item=data[i];
+document.getElementById("title").innerText=item.q;
+
+document.getElementById("fill").style.width=((i)/data.length)*100 + "%";
+
+const grid=document.getElementById("grid");
+grid.innerHTML="";
+
+["VERDADERO","FALSO"].forEach(opt=>{
+
+const div=document.createElement("div");
+div.className="card";
+
+div.innerHTML=`
+<h3>${opt}</h3>
+<p>${item.text}</p>
+`;
+
+div.onclick=()=>select(opt,item);
+
+grid.appendChild(div);
+
+});
+
+}
+
+function select(opt,item){
+
+document.getElementById("result").classList.add("active");
+
+const ok = opt === item.answer;
+
+document.getElementById("rTitle").innerText =
+ok ? "✔ Comprensión" : "✦ Reflexión";
+
+document.getElementById("rText").innerText = item.explain;
+
+document.getElementById("fill").style.width =
+((i+1)/data.length)*100 + "%";
+}
+
+function next(){
+i++;
+if(i>=data.length){
+finish();
+return;
+}
+document.getElementById("result").classList.remove("active");
+load();
+}
+
+function finish(){
+
+document.getElementById("title").innerText="LAB completado";
+document.getElementById("grid").innerHTML="";
+document.getElementById("result").classList.add("active");
+
+/* 🔥 BOTÓN SOLO AL FINAL */
+document.getElementById("actions").innerHTML=`
+<button class="btn secondary" onclick="restart()">Volver a empezar</button>
+`;
+
+document.getElementById("rTitle").innerText="Síntesis final";
+document.getElementById("rText").innerText=
+"La integridad y la autenticidad se construyen con conciencia, coherencia y práctica diaria.";
+}
+
+function restart(){
+i=0;
+document.getElementById("result").classList.remove("active");
+document.getElementById("fill").style.width="0%";
+document.getElementById("start").style.display="block";
+document.getElementById("game").style.display="none";
+document.getElementById("actions").innerHTML=`
+<button class="btn" onclick="next()">Continuar</button>
+`;
+}
+
+</script>
+
+</body>
+</html>
